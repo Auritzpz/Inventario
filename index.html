@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Inventario">
+<title>Inventario</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#9fd4ff;font:16px/1.4 system-ui,sans-serif;
+  padding:env(safe-area-inset-top) 14px calc(30px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:auto}
+h2{font-size:1rem;margin:0 0 10px}
+section,details{background:#111;border-radius:14px;padding:14px;margin-top:12px}
+summary{font-weight:700;cursor:pointer}
+.bal{text-align:center}
+.bal b{display:block;font-size:3rem;font-variant-numeric:tabular-nums}
+.neg{color:#ff4d4d}.cero{color:#9fd4ff}.pos{color:#2ee56b}
+.muted{color:#9fd4ffa8;font-size:.85rem}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.grid section{margin:0;text-align:center;padding:10px 4px}
+.grid b{display:block;font-size:1.4rem}
+label{display:block;font-size:.85rem;color:#9fd4ffa8;margin-top:8px}
+input,select{width:100%;margin-top:3px;padding:11px;border-radius:9px;border:1px solid #9fd4ff24;background:#000;color:#9fd4ff;font-size:16px}
+.fila{display:flex;gap:8px}.fila>*{flex:1;min-width:0}
+button{width:100%;margin-top:12px;padding:12px;border:0;border-radius:9px;background:#1745b5;color:#9fd4ff;font-size:1rem;font-weight:700}
+button.sec{background:#9fd4ff22;color:#9fd4ff}
+button.mini{width:auto;margin:6px 6px 0 0;padding:7px 12px;font-size:.85rem}
+.item{border-top:1px solid #9fd4ff22;padding:10px 0}
+.item .fila b:last-child{text-align:right}
+.item .fila>span:last-child{text-align:right;flex:0 0 auto}
+.error{color:#9fd4ff;font-size:.9rem;margin:8px 0 0}
+[hidden]{display:none}
+
+/* Liquid Glass */
+body{background:#000;min-height:100vh}
+.fondo{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.fondo i{position:absolute;width:75vmax;height:75vmax;border-radius:50%;opacity:.5;animation:flota 16s ease-in-out infinite alternate}
+.fondo i:nth-child(1){background:radial-gradient(circle,#0b2a8a,transparent 65%);top:-30vmax;left:-30vmax}
+.fondo i:nth-child(2){background:radial-gradient(circle,#123c9c,transparent 65%);top:25vh;right:-40vmax;animation-delay:-6s}
+.fondo i:nth-child(3){background:radial-gradient(circle,#0a2270,transparent 65%);bottom:-35vmax;left:-20vmax;animation-delay:-11s}
+@keyframes flota{to{transform:translate(12vmax,9vmax) scale(1.15)}}
+section,details{position:relative;border-radius:26px;background:linear-gradient(145deg,#9fd4ff1f,#9fd4ff08 55%,#9fd4ff12);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid #9fd4ff2b;box-shadow:inset 0 1px 0 #9fd4ff45,inset 0 -1px 0 #9fd4ff12,0 10px 30px #0006;
+  animation:entra .5s cubic-bezier(.2,.9,.3,1.3) backwards}
+@keyframes entra{from{opacity:0;transform:translateY(18px) scale(.97)}}
+input,select{background:#00000045;border-color:#9fd4ff24;border-radius:14px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:#9fd4ff;box-shadow:0 0 0 4px #1d4ed880}
+select option{background:#111}
+button{border-radius:999px;background:#1745b5;color:#9fd4ff;box-shadow:inset 0 1px 0 #9fd4ff70,0 6px 18px #0005;
+  transition:transform .25s cubic-bezier(.3,2,.4,1),filter .2s;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.93);filter:brightness(1.15)}
+button.sec{background:#9fd4ff1c;color:#9fd4ff;border:1px solid #9fd4ff2e;box-shadow:inset 0 1px 0 #9fd4ff33}
+button:disabled{opacity:.35}
+.item{border-color:#9fd4ff1f;animation:entra .4s backwards}
+.muted{color:#9fd4ffa8}
+.bal b{transition:color .4s;text-shadow:0 0 30px currentColor}
+.barra{height:8px;margin-top:8px;border-radius:9px;background:#00000055;overflow:hidden}
+.barra i{display:block;height:100%;border-radius:9px;background:#1745b5;transition:width .7s cubic-bezier(.3,1.3,.4,1)}
+#aviso{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,160%);opacity:0;z-index:5;
+  padding:12px 20px;border-radius:999px;background:#9fd4ff26;border:1px solid #9fd4ff40;pointer-events:none;width:max-content;max-width:90vw;
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);transition:.45s cubic-bezier(.3,1.5,.4,1)}
+#aviso.ver{transform:translate(-50%,0);opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Ajuste para iPhone 15 Pro (393 x 852) */
+html{-webkit-text-size-adjust:100%;background:#000;scroll-padding-top:calc(env(safe-area-inset-top) + 8px)}
+body{min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;
+  padding:calc(env(safe-area-inset-top) + 4px) max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{max-width:430px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:4;background:#000c;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+input,select{height:48px;min-width:0}
+button{min-height:48px}
+button.mini{min-height:44px;min-width:56px;padding:8px 14px}
+summary{min-height:32px;line-height:32px}
+.bal b{font-size:3.4rem;line-height:1.2}
+.grid b{white-space:nowrap}
+.toque{position:fixed;z-index:6;pointer-events:none;animation:anillo .6s ease-out forwards}
+.toque i{position:absolute;border-radius:50%;background:#9fd4ff;animation:onda .55s ease-out forwards;pointer-events:none}
+.toque{overflow:hidden}
+@keyframes onda{from{transform:scale(0);opacity:.55}to{transform:scale(1);opacity:0}}
+@keyframes anillo{from{box-shadow:0 0 0 0 #9fd4ffaa}to{box-shadow:0 0 0 12px #9fd4ff00}}
+/* Texto ajustado a cada recuadro */
+section,details{overflow-wrap:anywhere}
+button{line-height:1.2;text-align:center}
+.bal b{font-size:min(3.4rem,var(--tam,3.4rem));white-space:nowrap}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid section{display:flex;flex-direction:column;justify-content:center;min-height:76px}
+.grid b{font-size:min(1.4rem,var(--tam,1.4rem))}
+.item .fila{align-items:baseline}
+.item .fila>b:first-child{flex:1 1 0;line-height:1.25}
+.item .fila>span:last-child{white-space:nowrap}
+#stock .item{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:6px}
+#stock .item .fila,#stock .item .barra{grid-column:1/-1}
+#stock button.mini{width:100%;min-width:0;margin:8px 0 0;padding:6px 2px}
+.fila label{display:flex;flex-direction:column;justify-content:flex-end}
+select{text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div class="fondo"><i></i><i></i><i></i></div>
+<div id="aviso" role="status"></div>
+<main>
+<section class="bal">
+  <span class="muted">Balance</span>
+  <b id="balance"></b>
+  <span class="muted" id="detalle"></span>
+</section>
+
+<div class="grid">
+  <section><b id="quedan"></b><span class="muted">Quedan</span></section>
+  <section><b id="vendidos"></b><span class="muted">Vendidos</span></section>
+  <section><b id="ingresos"></b><span class="muted">Ingresado</span></section>
+</div>
+
+<section>
+  <h2>Mis sabores</h2>
+  <div id="stock"></div>
+  <div class="fila">
+    <label>Sabor<input id="nuevoSabor" placeholder="Ej: Mango" autocomplete="off"></label>
+    <label style="flex:0 0 100px">¿Cuántos?<input id="nuevaCant" inputmode="numeric"></label>
+  </div>
+  <button type="button" id="addSabor">Añadir sabor</button>
+  <p class="muted" id="porAsignar"></p>
+  <p class="error" id="errorSabor" role="alert"></p>
+</section>
+
+<section>
+  <h2 id="tituloForm">Nueva venta</h2>
+  <form id="venta" novalidate>
+    <label>¿A quién?<input id="nombre" list="nombres" autocomplete="off"></label>
+    <datalist id="nombres"></datalist>
+    <label id="cajaSelect">¿Cuál?<select id="saborSel"></select></label>
+    <label id="cajaTexto">¿Cuál?<input id="saborTxt" placeholder="Sabor o modelo" autocomplete="off"></label>
+    <div class="fila">
+      <label>¿Cuántos?<input id="cantidad" inputmode="numeric" value="1"></label>
+      <label>Precio de cada uno (€)<input id="precio" inputmode="decimal"></label>
+    </div>
+    <p class="muted" id="totalVenta"></p>
+    <p class="error" id="error" role="alert"></p>
+    <button id="guardar">Guardar venta</button>
+    <button type="button" class="sec" id="cancelar" hidden>Cancelar edición</button>
+  </form>
+</section>
+
+<section><h2>Ventas</h2><div id="lista"></div></section>
+<section><h2>Por persona</h2><div id="personas"></div></section>
+<details>
+  <summary>Ajustes del pedido</summary>
+  <div class="fila">
+    <label>Vapers pedidos<input id="unidades" inputmode="numeric"></label>
+    <label>Coste total (€)<input id="coste" inputmode="decimal"></label>
+  </div>
+  <button type="button" id="guardarPedido">Guardar pedido</button>
+  <p class="error" id="errorAjustes" role="alert"></p>
+</details>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
